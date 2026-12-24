@@ -23,3 +23,9 @@ jobs:
         env:
           BROWSER_PATH: /usr/bin/google-chrome
 
+      - name: Verify real route files and compare browser downloads to an independent oracle
+        run: |
+          python tests/validate_routes.py --cache "$RUNNER_TEMP/routes" --fetch
+          python tests/browser_real.py --cache "$RUNNER_TEMP/routes"
+        env:
+          BROWSER_PATH: /usr/bin/google-chrome

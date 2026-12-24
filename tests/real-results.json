@@ -17,6 +17,12 @@
     },
     "order_change": false,
     "verified_marks": 10,
+    "verified_legs": 12,
+    "longest_leg_km": [
+      442.605,
+      482.665
+    ],
+    "max_leg_diff_m": 4e-05,
     "max_chainage_diff_m": 4e-05
   },
   {
@@ -36,6 +42,12 @@
     },
     "order_change": false,
     "verified_marks": 14,
+    "verified_legs": 16,
+    "longest_leg_km": [
+      2.646,
+      2.646
+    ],
+    "max_leg_diff_m": 0.0002,
     "max_chainage_diff_m": 0.0002
   },
   {
@@ -55,6 +67,12 @@
     },
     "order_change": false,
     "verified_marks": 10,
+    "verified_legs": 12,
+    "longest_leg_km": [
+      1.426,
+      1.426
+    ],
+    "max_leg_diff_m": 0.00074,
     "max_chainage_diff_m": 0.00088
   },
   {
@@ -75,6 +93,12 @@
     },
     "order_change": false,
     "verified_marks": 6,
+    "verified_legs": 8,
+    "longest_leg_km": [
+      4.865,
+      8.139
+    ],
+    "max_leg_diff_m": 0.00022,
     "max_chainage_diff_m": 0.00022
   },
   {
@@ -95,6 +119,12 @@
     },
     "order_change": false,
     "verified_marks": 14,
+    "verified_legs": 16,
+    "longest_leg_km": [
+      2.404,
+      2.404
+    ],
+    "max_leg_diff_m": 0.00228,
     "max_chainage_diff_m": 0.00194
   },
   {
@@ -115,6 +145,12 @@
     },
     "order_change": true,
     "verified_marks": 10,
+    "verified_legs": 12,
+    "longest_leg_km": [
+      1.563,
+      1.563
+    ],
+    "max_leg_diff_m": 0.00201,
     "max_chainage_diff_m": 0.00189
   }
 ]

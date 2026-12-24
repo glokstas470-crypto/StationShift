@@ -32,3 +32,40 @@ test('1,000 geographic cases with analytically constructed cross-track offsets',
 });
 test('Pinewater demo exercises five decision types and prints all revised calls',()=>{const D=require('../src/demo'),a=S.prepare(D.old),b=S.prepare(D.next),r=S.audit(a,b,D.sites);assert.deepEqual(r.rows.map(s=>s.state),['stable','dropped','count','shift','shift','added']);assert.equal(S.callSheet(r,b.total).length,6)});
 test('density limit is checked before processing a large station list; raw track cap enforced',()=>{const a=S.prepare(Array.from({length:10001},(_,i)=>pt(i)));assert.throws(()=>S.audit(a,a,Array.from({length:250},(_,i)=>site(i*10))),/many|dense|limit|simplify/i);assert.throws(()=>S.prepare(Array(80001).fill([0,0])))});
+test('spreadsheet checkpoints: semicolon CSV with decimal commas or decimal points, quotes, BOM and Cyrillic',()=>{
+ const t='\uFEFF"lat";"name";"lon"\r\n51,50;"Пункт; ""А""";-0,125\r\n.25;"Course start";-7.5';
+ assert.deepEqual(S.parseCSV(t),[{name:'Пункт; "А"',point:[51.5,-.125]},{name:'Course start',point:[.25,-7.5]}]);
+});
+test('tab-separated import with reordered fields; no cross-locale guessing',()=>{
+ assert.deepEqual(S.parseCSV('lon\tlat\tname\n2,11\t1,22\tA'),[{name:'A',point:[1.22,2.11]}]);
+ for(const t of ['name;lat,lon\nA;1;2','name,lat,lon\nA,"2,5",1','name;lat;lon\nA;1,2.3;2','name\tlat\tlon\nA\t1,,2\t2'])assert.throws(()=>S.parseCSV(t));
+ assert.throws(()=>S.parseCSV('name;lat;lon\nA;1;2\nB;1;700'),/record 2/);
+});
+test('dropped central stop grows the revised maximum; both route ends are included',()=>{
+ const a=line(0,1000),b=line(0,[500,150],1000),r=S.audit(a,b,[site(500)]);
+ const old=S.gapSheet(r,'old',a.total),rev=S.gapSheet(r,'next',b.total);
+ assert.deepEqual(old.map(x=>[x.from.kind,x.to.kind]),[['start','checkpoint'],['checkpoint','finish']]);
+ eq(S.longestGap(old).length,500);assert.equal(rev.length,1);
+ assert.equal(rev[0].from.kind,'start');assert.equal(rev[0].to.kind,'finish');eq(rev[0].length,b.total);
+});
+test('original/revised CSV gaps preserve order, lap, distinct IDs and boundary types',()=>{
+ const a=line(0,1000),b=line(0,1000,0),r=S.audit(a,b,[site(300,0,'Finish'),site(700,0,'Finish'),site(350,500,'Missed')]);
+ const [header,...data]=S.columns(S.gapsCSV(r,a.total,b.total)),rows=data.map(r=>Object.fromEntries(r.map((x,i)=>[header[i],x])));
+ const next=rows.filter(r=>r.revision==='revised'),old=rows.filter(r=>r.revision==='original');
+ assert.equal(old.length,3);assert.equal(next.length,5);
+ assert.deepEqual(next.map(x=>[x.to_type,x.to_checkpoint_id,x.to_visit]),[['checkpoint','1','1'],['checkpoint','2','1'],['checkpoint','2','2'],['checkpoint','1','2'],['finish','','']]);
+ assert.equal(next[0].from_type,'start');assert.equal(next[0].from_checkpoint_id,'');assert.equal(next[0].from_name,'');assert.equal(next[2].gap_km,'0.6');assert.equal(next.at(-1).to_km,'2');
+});
+test('legs partition every route; coincident/start/finish sites and absent sites invent no distance',()=>{
+ const a=line(0,1000,0),b=line(0,500),r=S.audit(a,b,[site(0,0,'A'),site(0,0,'B'),site(1000),site(700,1000)]);
+ for(const [side,total] of [['old',a.total],['next',b.total]]){
+  const gaps=S.gapSheet(r,side,total);
+  assert.ok(gaps.every(g=>g.length>=0));eq(gaps.reduce((s,g)=>s+g.length,0),total);assert.equal(gaps[0].length,0);assert.equal(gaps[1].length,0);
+  for(let i=1;i<gaps.length;i++)assert.equal(gaps[i-1].to,gaps[i].from);
+ }
+ assert.throws(()=>S.gapSheet(r,'bad',0));assert.equal(S.longestGap([{length:20,id:'early'},{length:0},{length:20,id:'late'}]).id,'early');
+});
+test('gap CSV neutralizes formula-like endpoint labels but does not alter numeric fields',()=>{
+ const a=line(0,900),r=S.audit(a,a,[site(500,0,'=Name')]),txt=S.gapsCSV(r,a.total,a.total);
+ assert.ok(txt.includes('"\'=Name"'));assert.ok(txt.includes('"0.5"'));assert.ok(!txt.includes('"=Name"'));
+});

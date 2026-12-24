@@ -14,9 +14,15 @@ On GitHub, open the HTML file and choose **Download raw file**. Double-click the
 
 - Start with the built-in Pinewater example. The new course skips Birch bridge but passes Lookout lay-by twice. Toggle overlay / split view and kilometres / miles. The route geometry and station ledger use the same station IDs.
 - Choose **Import GPX files**, select an original and a revised route. Multiple tracks and disconnected segments are offered separately; the app never invents a cross-gap line.
-- Add a UTF-8 CSV headed `name,lat,lon` (header order may vary). One row per **physical place**, not per visit. If omitted, named waypoints in the original GPX are used. A physically relocated station needs two distinct entries.
+- Add a UTF-8 CSV or TSV headed `name,lat,lon` (header order may vary). Comma, semicolon and tab delimiters are supported. In semicolon- or tab-separated files, decimal commas are accepted: e.g. `Bridge;54,125;-3,25`. Do not use thousands separators. One row per **physical place**, not per visit. If omitted, named waypoints in the original GPX are used. A physically relocated station needs two distinct entries.
 - **Ledger CSV** records every visit or explicitly absent site. **Call sheet CSV** gives visits in route order, cumulative km and gap before/after. CSVs preserve checkpoint IDs even when two places share a name, and always label their distances in km/metres independently of display units. **Print brief** can save the field sheet as PDF via your browser.
 - The [example GPX and CSV files](examples/) are original synthetic fixtures. The [sample printout](docs/field-brief.pdf) is not based on anyone's personal track.
+
+## How far apart are the listed stops now?
+
+In the demo, the longest original leg is **3.45 km** from Meadow gate to Birch bridge. On the revised course the longest is **3.80 km**, from the **first** to the **second** visit at Lookout lay-by. Same place, different pass: the gap is measured **along the course**, not between the station coordinates.
+
+The **Longest gap between listed stops** panel compares each course’s maximum, shows its endpoints and marks, and prints with the field sheet. The two maxima need not be the same leg. **Gap sheet CSV** lists every original and revised interval in order, including start/finish, checkpoint IDs and visit numbers. If no listed stops are reached, there is one start-to-finish interval. Distances are between closest approaches, not lengths of time outside the station radius. An unlisted or unstaffed stop cannot be inferred.
 
 ## Why this is not just a map overlay
 

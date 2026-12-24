@@ -3,9 +3,9 @@
 @media print{body.stale-report #result{display:none!important}}</style></head><body>
 <header class="mast"><div class="mast-inner"><div class="brand"><svg width="39" height="39" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#eeaf79"/><path d="M6 26c6-1 6-14 11-13 6 1 3 14 9 11 4-2 4-8 8-10M6 32c10-1 8-12 12-11 5 2 6 13 16-1" fill="none" stroke="#183f36" stroke-width="2.5" stroke-linecap="round"/></svg><div>StationShift<small>COURSE OPERATIONS</small></div></div><span class="offline">● &nbsp; OFFLINE FIELD TOOL</span></div></header>
 <main><section class="intro"><div><p class="eyebrow"><span class="rule"></span> ROUTE INTELLIGENCE &nbsp; / &nbsp; FIELD SHEET 01</p><h1>Course change brief<span>.</span></h1><p class="lede">Compare two GPX courses to see which stations move along the route, which get missed and which are visited again.</p></div><div class="intro-actions"><button type="button" aria-expanded="false" aria-controls="import-panel" id="open-import" class="primary">Import GPX files</button><button type="button" id="demo" class="quiet">Load demo</button></div></section>
-<section class="import-box" id="import-panel" hidden><div class="sectionhead"><div><p class="eyebrow">DATA DESK</p><h2>Course inputs</h2></div></div><p>Files stay in this browser. Distances are measured along the selected tracks.</p><div class="inputs"><label>Original GPX<input id="old-file" type="file" accept=".gpx,application/gpx+xml"><select id="old-tracks" aria-label="Original track"></select></label><label>Revised GPX<input id="new-file" type="file" accept=".gpx,application/gpx+xml"><select id="new-tracks" aria-label="Revised track"></select></label><label>Checkpoints <small>optional CSV: name,lat,lon</small><input id="station-file" type="file" accept=".csv,text/csv"></label></div><div class="settings"><label>Station radius (m)<input id="radius" type="number" min="5" max="500" value="35"></label><label>Flag shifts from (m)<input id="shift" type="number" min="1" value="100"></label><button id="analyze" class="primary" type="button">Compare courses</button></div></section>
+<section class="import-box" id="import-panel" hidden><div class="sectionhead"><div><p class="eyebrow">DATA DESK</p><h2>Course inputs</h2></div></div><p>Files stay in this browser. Distances are measured along the selected tracks.</p><div class="inputs"><label>Original GPX<input id="old-file" type="file" accept=".gpx,application/gpx+xml"><select id="old-tracks" aria-label="Original track"></select></label><label>Revised GPX<input id="new-file" type="file" accept=".gpx,application/gpx+xml"><select id="new-tracks" aria-label="Revised track"></select></label><label>Checkpoints <small>optional: name, lat, lon (comma, semicolon or tab)</small><input id="station-file" type="file" accept=".csv,.tsv,text/csv,text/tab-separated-values"></label></div><div class="settings"><label>Station radius (m)<input id="radius" type="number" min="5" max="500" value="35"></label><label>Flag shifts from (m)<input id="shift" type="number" min="1" value="100"></label><button id="analyze" class="primary" type="button">Compare courses</button></div></section>
 <p id="status" role="status" aria-live="polite"></p><p id="stale" role="status" hidden>Inputs have changed. Compare again to refresh the brief.</p>
-<div class="command"><div class="units"><span class="micro">DISTANCE</span><div class="seg"><button data-unit="km" aria-pressed="true">km</button><button data-unit="mi" aria-pressed="false">mi</button></div></div><div class="exports"><button id="csv">Ledger CSV</button><button id="calls-csv">Call sheet CSV</button><button id="print">Print brief</button></div></div>
+<div class="command"><div class="units"><span class="micro">DISTANCE</span><div class="seg"><button data-unit="km" aria-pressed="true">km</button><button data-unit="mi" aria-pressed="false">mi</button></div></div><div class="exports"><button id="csv">Ledger CSV</button><button id="calls-csv">Call sheet CSV</button><button id="gaps-csv">Gap sheet CSV</button><button id="print">Print brief</button></div></div>
 <div id="result"></div><footer><strong>StationShift</strong><span>COURSE OPERATIONS &nbsp; / &nbsp; LOCAL PROCESSING</span></footer></main><script>'use strict';
 const StationShift=(()=>{
  const R=6371008.8,rad=Math.PI/180,cap={points:80000,sites:250,pairs:4000000};
@@ -35,23 +35,58 @@ const StationShift=(()=>{
    for(let i=0;i<singles.length;i++)for(let j=i+1;j<singles.length;j++)if(singles[j].old.visits[0].at-singles[i].old.visits[0].at>radius*2&&singles[i].next.visits[0].at-singles[j].next.visits[0].at>radius*2)reordered=true;
    return {rows,radius,threshold,reordered};
  }
- function columns(text){if(typeof text!=='string'||text.length>150000)throw Error('CSV exceeds limit.');text=text.replace(/^\uFEFF/,'');const out=[];let row=[],field='',q=false,closed=false;
+ function columns(text,separator=','){if(typeof text!=='string'||text.length>150000)throw Error('CSV exceeds limit.');text=text.replace(/^\uFEFF/,'');const out=[];let row=[],field='',q=false,closed=false;
     const push=()=>{row.push(field);field='';closed=false;},end=()=>{push();if(row.some(s=>s.trim()))out.push(row);row=[];if(out.length>251)throw Error('At most 250 sites.');};
     for(let i=0;i<text.length;i++){let c=text[i];if(q){if(c!=='"')field+=c;else if(text[i+1]==='"'){field+='"';i++;}else{q=false;closed=true;}continue;}
-     if(c===',')push();else if(c==='\n'||c==='\r'){if(c==='\r'&&text[i+1]==='\n')i++;end();}else if(closed||c==='"'&&field)throw Error('Invalid CSV quote.');else if(c==='"')q=true;else field+=c;
+     if(c===separator)push();else if(c==='\n'||c==='\r'){if(c==='\r'&&text[i+1]==='\n')i++;end();}else if(closed||c==='"'&&field)throw Error('Invalid CSV quote.');else if(c==='"')q=true;else field+=c;
     }if(q)throw Error('Unclosed CSV quote.');end();return out;
  }
  function num(v){if(typeof v!=='string'||!/^[-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?$/i.test(v.trim()))throw Error('Missing or invalid coordinate.');return Number(v.trim());}
- function parseCSV(text){const rs=columns(text),h=(rs.shift()||[]).map(x=>x.trim().toLowerCase());if(h.length!==3||['name','lat','lon'].some(k=>!h.includes(k)))throw Error('Use exactly name,lat,lon.');return rs.map(r=>{if(r.length!==3)throw Error('Unexpected CSV column count.');const name=r[h.indexOf('name')].trim();if(!name||name.length>160||/[\x00-\x1f]/.test(name))throw Error('Invalid checkpoint name.');return {name,point:valid([num(r[h.indexOf('lat')]),num(r[h.indexOf('lon')])])};});}
- function callSheet(r,total){const all=r.rows.flatMap(s=>s.next.visits.map((v,i)=>({index:s.index,name:s.name,pass:i+1,visits:s.next.visits.length,at:v.at,offset:v.offset,state:s.state}))).sort((a,b)=>a.at-b.at||a.index-b.index||a.pass-b.pass);
+ function parseCSV(text){
+  if(typeof text!=='string'||text.length>150000)throw Error('CSV exceeds limit.');
+  const header=text.replace(/^\uFEFF/,'').split(/[\r\n]+/).find(line=>line.trim())||'';
+  const keys=['name','lat','lon'];
+  function matches(row){return row.length===3&&keys.every(k=>row.includes(k));}
+  const candidates=[',',';','\t'].filter(d=>{try{return matches((columns(header,d)[0]||[]).map(x=>x.trim().toLowerCase()));}catch{return false;}});
+  if(candidates.length!==1)throw Error('Use exactly name, lat, lon separated by commas, semicolons, or tabs.');
+  const delim=candidates[0],rs=columns(text,delim),h=rs.shift().map(x=>x.trim().toLowerCase());
+  const coord=x=>num(delim!==',' ? x.replace(/^(\s*[+-]?\d*),(\d+(?:e[+-]?\d+)?\s*)$/i,'$1.$2') : x);
+  return rs.map((r,i)=>{try{
+    if(r.length!==3)throw Error('Unexpected CSV column count.');
+    const name=r[h.indexOf('name')].trim();
+    if(!name||name.length>160||/[\x00-\x1f]/.test(name))throw Error('Invalid checkpoint name.');
+    return {name,point:valid([coord(r[h.indexOf('lat')]),coord(r[h.indexOf('lon')])])};
+  }catch(e){throw Error('Checkpoint record '+(i+1)+': '+e.message);}});
+ }
+ // One ordered stream per revision; keep physical ID and visit number even on laps.
+ function orderedVisits(r,side){
+  if(!['old','next'].includes(side))throw Error('Unknown revision.');
+  return r.rows.flatMap(s=>s[side].visits.map((v,i)=>({index:s.index,name:s.name,pass:i+1,visits:s[side].visits.length,at:v.at,offset:v.offset,state:s.state}))).sort((a,b)=>a.at-b.at||a.index-b.index||a.pass-b.pass);
+ }
+ function callSheet(r,total){const all=orderedVisits(r,'next');
  return all.map((v,i)=>({...v,since:v.at-(i?all[i-1].at:0),until:(i+1<all.length?all[i+1].at:total)-v.at}));}
+ // Boundaries stay explicit. Two checks at one mark have a zero-length leg.
+ function gapSheet(r,side,total){
+  const stops=orderedVisits(r,side),out=[];let previous={kind:'start',at:0};
+  for(let i=0;i<=stops.length;i++){
+   const end=i===stops.length?{kind:'finish',at:total}:{...stops[i],kind:'checkpoint'};
+   out.push({from:previous,to:end,length:Math.max(0,end.at-previous.at)});previous=end;
+  }return out;
+ }
+ function longestGap(gaps){return gaps.reduce((best,g)=>!best||g.length>best.length?g:best,null);}
  const km=m=>Number((m/1000).toFixed(3)), met=m=>Number(m.toFixed(1));
  const csvVal=x=>{let s=String(x??'');if(typeof x==='string'&&/^[\s\uFEFF]*[=+@-]|^[\t\r\n]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"';};
  const csv=rows=>rows.map(r=>r.map(csvVal).join(',')).join('\r\n')+'\r\n';
  function exportCSV(rep){const out=[['checkpoint','status','revision','visit','distance_km','offset_m','nearest_m','single_visit_delta_km','checkpoint_id']];
  for(const s of rep.rows)for(const side of ['old','next']){const v=s[side];(v.visits.length?v.visits:[null]).forEach((h,k)=>out.push([s.name,s.state,side==='old'?'original':'revised',h?k+1:'',h?km(h.at):'',h?met(h.offset):'',met(v.nearest),side==='next'&&s.shift!==null?km(s.shift):'',s.index+1]));}return csv(out);}
  function callCSV(rep,total){return csv([['checkpoint','visit','visits_at_site','distance_km','km_since_previous_or_start','km_to_next_or_finish','offset_m','revision_flag','checkpoint_id'],...callSheet(rep,total).map(v=>[v.name,v.pass,v.visits,km(v.at),km(v.since),km(v.until),met(v.offset),v.state,v.index+1])]);}
- return {EARTH:R,cap,valid,num,columns,parseCSV,prepare,visits,audit,meters,callSheet,callCSV,exportCSV};
+ function gapsCSV(rep,oldTotal,newTotal){
+  const out=[['revision','leg','from_type','from_checkpoint_id','from_name','from_visit','from_km','to_type','to_checkpoint_id','to_name','to_visit','to_km','gap_km']];
+  const fields=v=>[v.kind,v.kind==='checkpoint'?v.index+1:'',v.name||'',v.pass||'',km(v.at)];
+  for(const [side,total] of [['old',oldTotal],['next',newTotal]])gapSheet(rep,side,total).forEach((g,i)=>out.push([side==='old'?'original':'revised',i+1,...fields(g.from),...fields(g.to),km(g.length)]));
+  return csv(out);
+ }
+ return {EARTH:R,cap,valid,num,columns,parseCSV,prepare,visits,audit,meters,callSheet,callCSV,gapSheet,longestGap,gapsCSV,exportCSV};
 })();
 if(typeof module==='object'&&module.exports)module.exports=StationShift;
 
@@ -107,14 +142,26 @@ function renderReport(model,opts){
  const callrows=calls.slice(0,500).map(v=>'<tr><td>'+pt(v)+'</td><td class="num">'+v.pass+'/'+v.visits+'</td><td class="num">'+f(v.at)+'</td><td class="num">'+f(v.since)+'</td><td class="num">'+f(v.until)+'</td><td class="num">'+Math.round(v.offset)+' m</td></tr>').join('');
  const head=(eye,title,extra='')=>'<div class="sectionhead"><div><p class="eyebrow">'+eye+'</p><h2>'+title+'</h2></div>'+extra+'</div>';
  const table=(cols,body)=>'<div class="tablewrap"><table><thead><tr>'+cols.map(x=>'<th scope="col">'+x+'</th>').join('')+'</tr></thead><tbody>'+body+'</tbody></table></div>';
+ // Compare the longest legs, not assumed one-to-one matches across revisions.
+ const endpoint=v=>v.kind==='start'?'Course start':v.kind==='finish'?'Course finish':pt(v)+(v.visits>1?' (pass '+v.pass+'/'+v.visits+')':'');
+ const summary=[['Original','old',a.total],['Revised','next',b.total]].map(([label,side,total])=>{
+  const gaps=StationShift.gapSheet(r,side,total),g=StationShift.longestGap(gaps);
+  return {label,g,empty:gaps.length===1};
+ });
+ const summaryRows=summary.map(({label,g,empty})=>'<tr><th scope="row">'+label+'</th><td>'+endpoint(g.from)+'</td><td>'+endpoint(g.to)+'</td><td class="num">'+f(g.from.at)+'–'+f(g.to.at)+'</td><td class="num"><strong>'+f(g.length)+'</strong></td></tr>').join('');
+ const gapBrief='<section id="gap-brief" class="panel">'+head('04 / STOP SPACING','Longest gap between listed stops')+
+  '<p class="note">Start and finish count as boundaries. The longest gap on the revised course is <strong>'+f(summary[1].g.length)+' '+u+'</strong> ('+signed(summary[1].g.length-summary[0].g.length)+' '+u+' vs original maximum). These may be different legs.</p>'+
+  table(['Course','From','To','Route marks ('+u+')','Gap ('+u+')'],summaryRows)+
+  (summary.some(x=>x.empty)?'<p class="notice">'+summary.filter(x=>x.empty).map(x=>x.label).join(' and ')+': no listed stops reached. The entire course is one gap.</p>':'')+
+  '<p class="mapnote">Measured along the GPX between closest approaches, not a claim about water, staffing or access. For equal maxima the first is shown. Gap sheet CSV lists every leg of both courses.</p></section>';
  const distance='<small>'+u+'</small>';
- document.getElementById('result').innerHTML='<div class="ribbon"><span class="eyebrow">BRIEF SUMMARY</span><span class="tag">'+(demo?'FICTIONAL DEMO':'IMPORTED COURSES')+'</span></div><div class="metrics">'+metric('ORIGINAL COURSE',f(a.total)+' '+distance,'Baseline distance')+metric('REVISED COURSE',f(b.total)+' '+distance,signed(b.total-a.total)+' '+u+' vs original')+metric('REVIEW FLAGS',changed+' <small>/ '+r.rows.length+'</small>','Stations not marked stable',true)+metric('REVISED CALLS',calls.length,'Total station visits')+'</div><section class="panel">'+head('01 / COURSE GEOMETRY','Route comparison',seg)+'<div class="legend"><span class="key old">Original: '+esc(names[0])+'</span><span class="key">Revised: '+esc(names[1])+'</span></div>'+map()+(Math.max(a.longest,b.longest)>2000?'<p class="notice">Sparse track: at least one edge exceeds 2 km; verify it follows the actual route.</p>':'')+'</section><section class="panel">'+head('02 / STATION AUDIT','Checkpoint ledger')+'<p class="note">Distances mark closest approach during each visit. Radius: '+r.radius+' m. Shift threshold: '+r.threshold+' m. A positive shift means later on the revised course.</p>'+(r.reordered?'<p class="notice"><strong>Order change:</strong> Single-visit checkpoints no longer follow the same sequence.</p>':'')+table(['Station','Finding','Original ('+u+')','Revised ('+u+')','Shift ('+u+')'],ledger)+'</section><section class="panel">'+head('03 / REVISED COURSE','Crew call sheet')+'<p class="note"><b>Original:</b> '+esc(names[0])+' &nbsp; <b>Revised:</b> '+esc(names[1])+'</p>'+(calls.length>500?'<p class="notice">PARTIAL PREVIEW / PRINT. First 500 visits only. Download the call sheet CSV for the complete sequence.</p>':'')+'<p class="note">In course order. First gap is from the start; last gap is to the finish. Missed stations are listed in the ledger, not called.</p>'+(calls.length?table(['Station','Pass','At ('+u+')','Since previous ('+u+')','To next ('+u+')','Offset'],callrows):'<p class="empty">The revised course does not reach any stations within the chosen radius.</p>')+(calls.length>500?'<p class="notice">First 500 visits shown. Download the call sheet CSV for all visits.</p>':'')+'</section>';
+ document.getElementById('result').innerHTML='<div class="ribbon"><span class="eyebrow">BRIEF SUMMARY</span><span class="tag">'+(demo?'FICTIONAL DEMO':'IMPORTED COURSES')+'</span></div><div class="metrics">'+metric('ORIGINAL COURSE',f(a.total)+' '+distance,'Baseline distance')+metric('REVISED COURSE',f(b.total)+' '+distance,signed(b.total-a.total)+' '+u+' vs original')+metric('REVIEW FLAGS',changed+' <small>/ '+r.rows.length+'</small>','Stations not marked stable',true)+metric('REVISED CALLS',calls.length,'Total station visits')+'</div><section class="panel">'+head('01 / COURSE GEOMETRY','Route comparison',seg)+'<div class="legend"><span class="key old">Original: '+esc(names[0])+'</span><span class="key">Revised: '+esc(names[1])+'</span></div>'+map()+(Math.max(a.longest,b.longest)>2000?'<p class="notice">Sparse track: at least one edge exceeds 2 km; verify it follows the actual route.</p>':'')+'</section><section class="panel">'+head('02 / STATION AUDIT','Checkpoint ledger')+'<p class="note">Distances mark closest approach during each visit. Radius: '+r.radius+' m. Shift threshold: '+r.threshold+' m. A positive shift means later on the revised course.</p>'+(r.reordered?'<p class="notice"><strong>Order change:</strong> Single-visit checkpoints no longer follow the same sequence.</p>':'')+table(['Station','Finding','Original ('+u+')','Revised ('+u+')','Shift ('+u+')'],ledger)+'</section><section class="panel">'+head('03 / REVISED COURSE','Crew call sheet')+'<p class="note"><b>Original:</b> '+esc(names[0])+' &nbsp; <b>Revised:</b> '+esc(names[1])+'</p>'+(calls.length>500?'<p class="notice">PARTIAL PREVIEW / PRINT. First 500 visits only. Download the call sheet CSV for the complete sequence.</p>':'')+'<p class="note">In course order. First gap is from the start; last gap is to the finish. Missed stations are listed in the ledger, not called.</p>'+(calls.length?table(['Station','Pass','At ('+u+')','Since previous ('+u+')','To next ('+u+')','Offset'],callrows):'<p class="empty">The revised course does not reach any stations within the chosen radius.</p>')+(calls.length>500?'<p class="notice">First 500 visits shown. Download the call sheet CSV for all visits.</p>':'')+'</section>'+gapBrief;
 }
 
 'use strict';
 (()=>{
  const $=id=>document.getElementById(id),files={old:null,new:null},serial={old:0,new:0};let version=0,model=null,dirty=false;const opts={unit:'km',view:'overlay'};
- function lock(v){dirty=v;for(const id of ['csv','calls-csv','print'])$(id).disabled=v;$('stale').hidden=!v;document.body.classList.toggle('stale-report',v);}
+ function lock(v){dirty=v;for(const id of ['csv','calls-csv','gaps-csv','print'])$(id).disabled=v;$('stale').hidden=!v;document.body.classList.toggle('stale-report',v);}
  function msg(t){$('status').textContent=t;}
  function invalidate(){version++;lock(true);}
  function show(a,b,sites,radius,threshold,names,demo){let aa=StationShift.prepare(a),bb=StationShift.prepare(b);const report=StationShift.audit(aa,bb,sites,radius,threshold);model={a:aa,b:bb,report,names,demo};renderReport(model,opts);lock(false);}
@@ -126,7 +173,7 @@ function renderReport(model,opts){
  for(const id of ['radius','shift'])$(id).oninput=invalidate;$('station-file').onchange=invalidate;
  $('analyze').onclick=async()=>{const button=$('analyze'),v=version;button.disabled=true;try{if(!files.old||!files.new)throw Error('Choose two valid GPX files.');const f=$('station-file').files[0];if(f&&f.size>150000)throw Error('CSV exceeds 150 KB.');const sites=f?StationShift.parseCSV(await f.text()):files.old.sites;if(v!==version)throw Error('Inputs changed; try again.');if(!sites.length)throw Error('Provide a name,lat,lon CSV or an original GPX with named waypoints.');const a=files.old.options[+$('old-tracks').value],b=files.new.options[+$('new-tracks').value];show(a.points,b.points,sites,Number($('radius').value),Number($('shift').value),[files.old.file+' / '+a.name,files.new.file+' / '+b.name],false);msg('Compared locally.');}catch(e){lock(true);msg(e.message);}finally{button.disabled=false;}};
  function save(content,filename){if(!model||dirty)return;let href=URL.createObjectURL(new Blob(['\uFEFF',content],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=href;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(href),750);}
- $('csv').onclick=()=>save(StationShift.exportCSV(model.report),'stationshift-checkpoint-brief.csv');$('calls-csv').onclick=()=>save(StationShift.callCSV(model.report,model.b.total),'stationshift-revised-call-sheet.csv');$('print').onclick=()=>{if(!dirty)window.print();};
+ $('csv').onclick=()=>save(StationShift.exportCSV(model.report),'stationshift-checkpoint-brief.csv');$('calls-csv').onclick=()=>save(StationShift.callCSV(model.report,model.b.total),'stationshift-revised-call-sheet.csv');$('gaps-csv').onclick=()=>save(StationShift.gapsCSV(model.report,model.a.total,model.b.total),'stationshift-course-gaps.csv');$('print').onclick=()=>{if(!dirty)window.print();};
  document.addEventListener('click',ev=>{const btn=ev.target.closest?.('[data-view],[data-unit]');if(!btn)return;const type=btn.hasAttribute('data-view')?'view':'unit';opts[type]=btn.dataset[type];if(model)renderReport(model,opts);document.querySelectorAll('[data-'+type+']').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset[type]===opts[type])));});
  demo();
 })();

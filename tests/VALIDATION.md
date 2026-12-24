@@ -22,4 +22,15 @@ A different implementation accumulates 2-D lengths using the haversine formula, 
 
 The British files come from [dwmkerr/gpx-routes at the immutable source commit](https://github.com/dwmkerr/gpx-routes/tree/74f9151e2712a017c0e9a640bdd6763d73a4a665). The cycle files come from [the original](https://github.com/JackDougherty/bikemapcode/blob/9e69b1786c5fe7f49cbfc155770af87bca269a3a/routes/ams-ham-cph.gpx) and [the revision](https://github.com/JackDougherty/bikemapcode/blob/7d023822ff0973c5579f291203897a49ca864b22/routes/ams-ham-cph.gpx).
 
-The seeded spherical suite separately constructs 1,000 Great Circle cases at varied bearings, distances (0.5–100 km) and latitudes, including antimeridian crossings. The true perpendicular offsets were constructed as 0, 20, 34.98, 35.02 and 40 m; radius classifications, separations and cumulative marks are asserted directly. Other regression cases cover interpolation, loops, shared vertices, start/finish, cutoffs, bad inputs, both CSVs, site identities and work-sheet leg closure. Sampling error, GPS accuracy, elevation, different levels of a bridge, public access and race intent still require human review.
+The seeded spherical suite separately constructs 1,000 Great Circle cases at varied bearings, distances (0.5–100 km) and latitudes, including antimeridian crossings. The true perpendicular offsets were constructed as 0, 20, 34.98, 35.02 and 40 m; radius classifications, separations and cumulative marks are asserted directly. Other regression cases cover interpolation, loops, shared vertices, start/finish, cutoffs, bad inputs, all three CSVs, site identities and work-sheet leg closure. Sampling error, GPS accuracy, elevation, different levels of a bridge, public access and race intent still require human review.
+
+## Reproduce the gap-sheet checks
+
+After populating the fixture cache above, install the pinned development browser library (`python -m pip install playwright==1.62.0`) and set `BROWSER_PATH` to a working Chromium executable. Run:
+
+```sh
+python tests/browser.py
+python tests/browser_real.py --cache /tmp/stationshift-route-fixtures
+```
+
+The second command imports all six cases into the shipped single-file HTML with the browser offline. It checks the real CSV download against an independent Python list of intervals, using the original waypoint IDs and visit numbers; mobile-width layout is used for the final three cases. Output is rounded to 1 m; the comparison allows a 2 m difference for rounding and reference approximation. Detailed unrounded library results are recorded in `real-results.json`. The GPX files used by these checks are not bundled or uploaded.
