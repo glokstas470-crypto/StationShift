@@ -1,0 +1,120 @@
+[
+  {
+    "case": "Amsterdam–Hamburg–Copenhagen",
+    "scope": "historical revision; fixed landmarks sampled from original, not actual stations",
+    "sources": [
+      "https://raw.githubusercontent.com/JackDougherty/bikemapcode/9e69b1786c5fe7f49cbfc155770af87bca269a3a/routes/ams-ham-cph.gpx",
+      "https://raw.githubusercontent.com/JackDougherty/bikemapcode/7d023822ff0973c5579f291203897a49ca864b22/routes/ams-ham-cph.gpx"
+    ],
+    "old_points": 12175,
+    "new_points": 14044,
+    "sites": 5,
+    "old_km": 1141.313,
+    "new_km": 1181.372,
+    "decisions": {
+      "stable": 1,
+      "shift": 4
+    },
+    "order_change": false,
+    "verified_marks": 10,
+    "max_chainage_diff_m": 4e-05
+  },
+  {
+    "case": "Seathwaite Tarn",
+    "scope": "planning vs prepared track",
+    "sources": [
+      "https://raw.githubusercontent.com/dwmkerr/gpx-routes/74f9151e2712a017c0e9a640bdd6763d73a4a665/routes/01-working/01-SeathwaiteTarnScrambles-osmaps.gpx",
+      "https://raw.githubusercontent.com/dwmkerr/gpx-routes/74f9151e2712a017c0e9a640bdd6763d73a4a665/routes/01-working/02-SeathwaiteTarnScrambles-garmin.gpx"
+    ],
+    "old_points": 233,
+    "new_points": 464,
+    "sites": 7,
+    "old_km": 11.685,
+    "new_km": 11.736,
+    "decisions": {
+      "stable": 7
+    },
+    "order_change": false,
+    "verified_marks": 14,
+    "max_chainage_diff_m": 0.0002
+  },
+  {
+    "case": "Howgills",
+    "scope": "planning vs testing track",
+    "sources": [
+      "https://raw.githubusercontent.com/dwmkerr/gpx-routes/74f9151e2712a017c0e9a640bdd6763d73a4a665/routes/00-sorting-importing/01-planning/Howgills-Winder%26amp%3BCrook6K_400m.gpx",
+      "https://raw.githubusercontent.com/dwmkerr/gpx-routes/74f9151e2712a017c0e9a640bdd6763d73a4a665/routes/00-sorting-importing/02-testing/Howgills-Winder%26amp%3BCrook6K_400m.gpx"
+    ],
+    "old_points": 205,
+    "new_points": 301,
+    "sites": 5,
+    "old_km": 6.271,
+    "new_km": 6.271,
+    "decisions": {
+      "stable": 5
+    },
+    "order_change": false,
+    "verified_marks": 10,
+    "max_chainage_diff_m": 0.00088
+  },
+  {
+    "case": "Old Man of Coniston",
+    "scope": "two different alternatives, not revisions",
+    "sources": [
+      "https://raw.githubusercontent.com/dwmkerr/gpx-routes/74f9151e2712a017c0e9a640bdd6763d73a4a665/routes/00-sorting-importing/OldManofConiston%2CGoatsWater.gpx",
+      "https://raw.githubusercontent.com/dwmkerr/gpx-routes/74f9151e2712a017c0e9a640bdd6763d73a4a665/routes/00-sorting-importing/OldManofConiston%2CBrimFell%2CSwirlHow.gpx"
+    ],
+    "old_points": 529,
+    "new_points": 683,
+    "sites": 4,
+    "old_km": 10.058,
+    "new_km": 12.194,
+    "decisions": {
+      "stable": 2,
+      "dropped": 2
+    },
+    "order_change": false,
+    "verified_marks": 6,
+    "max_chainage_diff_m": 0.00022
+  },
+  {
+    "case": "Rydal Water Round",
+    "scope": "identity control",
+    "sources": [
+      "https://raw.githubusercontent.com/dwmkerr/gpx-routes/74f9151e2712a017c0e9a640bdd6763d73a4a665/routes/00-sorting-importing/RydalWaterRound10K.gpx",
+      "https://raw.githubusercontent.com/dwmkerr/gpx-routes/74f9151e2712a017c0e9a640bdd6763d73a4a665/routes/00-sorting-importing/RydalWaterRound10K.gpx"
+    ],
+    "old_points": 457,
+    "new_points": 457,
+    "sites": 6,
+    "old_km": 10.119,
+    "new_km": 10.119,
+    "decisions": {
+      "stable": 5,
+      "repeat": 1
+    },
+    "order_change": false,
+    "verified_marks": 14,
+    "max_chainage_diff_m": 0.00194
+  },
+  {
+    "case": "Ambleside to Grasmere",
+    "scope": "deliberate direction reversal",
+    "sources": [
+      "https://raw.githubusercontent.com/dwmkerr/gpx-routes/74f9151e2712a017c0e9a640bdd6763d73a4a665/routes/00-sorting-importing/01-planning/Ambleside%20to%20Grassmere%20Coffin%20Road.gpx",
+      "https://raw.githubusercontent.com/dwmkerr/gpx-routes/74f9151e2712a017c0e9a640bdd6763d73a4a665/routes/00-sorting-importing/01-planning/Ambleside%20to%20Grassmere%20Coffin%20Road.gpx"
+    ],
+    "old_points": 338,
+    "new_points": 338,
+    "sites": 5,
+    "old_km": 6.598,
+    "new_km": 6.598,
+    "decisions": {
+      "shift": 4,
+      "stable": 1
+    },
+    "order_change": true,
+    "verified_marks": 10,
+    "max_chainage_diff_m": 0.00189
+  }
+]

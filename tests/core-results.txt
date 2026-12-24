@@ -1,0 +1,32 @@
+✔ uses segment interior, not nearest recorded vertex (7.26246ms)
+✔ single visit mileage shift without moving the site (0.472921ms)
+✔ dropped, added and outside both are distinct (0.295697ms)
+✔ out-and-back repeats are retained and not paired (0.483825ms)
+✔ changed pass counts are explicitly reported (2.049904ms)
+✔ inside shared vertex joins; outside shared vertex separates (0.265318ms)
+✔ duplicate coordinates have no phantom miles or passes (0.44027ms)
+✔ loop start/finish produces two real visits (0.195717ms)
+✔ radius boundary and threshold choice (0.315762ms)
+✔ separated reversals flag order, co-located controls do not (2.8799ms)
+✔ antimeridian path stays local (0.295366ms)
+✔ far-side and polar sites stay finite (0.15185ms)
+✔ subdivision preserves the same cumulative mark (0.141039ms)
+✔ bad lat/lon, all-identical courses, bad radii, mismatched limits rejected (1.609698ms)
+✔ accepts CSV quoting, BOM and reordered headings (5.6052ms)
+✔ refuses broken headings and missing/invalid data (0.317643ms)
+✔ rejects same site duplicated but preserves two services at a location (0.234353ms)
+✔ both CSVs include a physical checkpoint ID even for duplicate labels (9.241326ms)
+✔ audit export represents absent records and ambiguous shifts (1.716889ms)
+✔ chronological call sheet keeps all visits, omits misses, and closes every interval (0.495724ms)
+✔ co-located calls have zero gap (0.133147ms)
+✔ 1,000 geographic cases with analytically constructed cross-track offsets (15.449333ms)
+✔ Pinewater demo exercises five decision types and prints all revised calls (27.254067ms)
+✔ density limit is checked before processing a large station list; raw track cap enforced (37.957153ms)
+ℹ tests 24
+ℹ suites 0
+ℹ pass 24
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 549.223707
