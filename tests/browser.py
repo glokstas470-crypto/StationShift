@@ -7,7 +7,7 @@ def payload(name,content):return {'name':name,'mimeType':'text/plain','buffer':c
 def run(art=False):
  with sync_playwright() as pw:
   exe=os.getenv('BROWSER_PATH') or shutil.which('google-chrome') or shutil.which('chromium')
-  br=pw.chromium.launch(executable_path=exe,args=['--disable-gpu','--no-zygote','--single-process'])
+  br=pw.chromium.launch(executable_path=exe)
   ctx=br.new_context(viewport={'width':1280,'height':960});ctx.set_offline(True);pg=ctx.new_page();remote=[];errs=[]
   pg.on('pageerror',lambda e:errs.append(str(e)));pg.on('request',lambda r:remote.append(r.url) if r.url.startswith(('http:','https:','ws:','wss:')) else None)
   pg.goto((ROOT/'station-shift.html').as_uri());expect(pg.locator('#result')).to_contain_text('Birch bridge')
